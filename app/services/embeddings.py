@@ -1,19 +1,17 @@
-import json
 import os
-import pickle
-from typing import Any
-
-import faiss
+import json
+from typing import List, Dict, Any, Optional
 import numpy as np
+import faiss
 from sentence_transformers import SentenceTransformer
 
 from app.config import get_settings, logger
 
 s = get_settings()
 
-_model: SentenceTransformer | None = None
-_index: faiss.IndexIDMap | None = None
-_chunks: list[dict[str, Any]] = []
+_model: Optional[SentenceTransformer] = None
+_index: Optional[faiss.IndexIDMap] = None
+_chunks: List[Dict[str, Any]] = []
 _next_id: int = 0
 EMBEDDING_DIM = 384
 
@@ -31,7 +29,7 @@ def _get_index_path() -> str:
 
 
 def _get_chunks_path() -> str:
-    return os.path.join(s.data_dir, "chunks.pkl")
+    return os.path.join(s.data_dir, "chunks.json")
 
 
 def _get_meta_path() -> str:
@@ -45,17 +43,17 @@ def initialize():
     if os.path.exists(_get_index_path()) and os.path.exists(_get_chunks_path()):
         try:
             _index = faiss.read_index(_get_index_path())
-            with open(_get_chunks_path(), "rb") as f:
-                _chunks = pickle.load(f)
+            with open(_get_chunks_path(), "r", encoding="utf-8") as f:
+                _chunks = json.load(f)
             if os.path.exists(_get_meta_path()):
-                with open(_get_meta_path()) as f:
+                with open(_get_meta_path(), "r", encoding="utf-8") as f:
                     meta = json.load(f)
                 _next_id = meta.get("next_id", len(_chunks))
             else:
                 _next_id = len(_chunks)
             logger.info(f"Loaded FAISS index with {len(_chunks)} chunks from {s.data_dir}")
             return
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             logger.warning(f"Failed to load persisted index: {e}")
 
     _index = faiss.IndexIDMap(faiss.IndexFlatIP(EMBEDDING_DIM))
@@ -64,7 +62,7 @@ def initialize():
     logger.info("Initialized new in-memory FAISS index")
 
 
-def embed_texts(texts: list[str]) -> np.ndarray:
+def embed_texts(texts: List[str]) -> np.ndarray:
     model = _get_model()
     embeddings = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
     return np.array(embeddings, dtype=np.float32)
@@ -74,7 +72,7 @@ def embed_text(text: str) -> np.ndarray:
     return embed_texts([text])[0]
 
 
-def add_chunks(chunks: list[dict[str, Any]]):
+def add_chunks(chunks: List[Dict[str, Any]]):
     global _next_id
     if not chunks:
         return
@@ -90,7 +88,7 @@ def add_chunks(chunks: list[dict[str, Any]]):
     logger.info(f"Added {len(chunks)} chunks (total: {len(_chunks)})")
 
 
-def search(query: str, top_k: int = 5) -> list[dict[str, Any]]:
+def search(query: str, top_k: int = 5) -> List[Dict[str, Any]]:
     if not _chunks or _index.ntotal == 0:
         return []
     query_vec = embed_text(query).reshape(1, -1)
@@ -126,7 +124,7 @@ def remove_document(doc_id: str) -> int:
     return len(ids_to_remove)
 
 
-def list_documents() -> list[dict]:
+def list_documents() -> List[Dict]:
     seen = {}
     for c in _chunks:
         did = c.get("document_id", "")
@@ -148,9 +146,9 @@ def _persist():
     try:
         os.makedirs(s.data_dir, exist_ok=True)
         faiss.write_index(_index, _get_index_path())
-        with open(_get_chunks_path(), "wb") as f:
-            pickle.dump(_chunks, f)
-        with open(_get_meta_path(), "w") as f:
-            json.dump({"next_id": _next_id}, f)
-    except Exception as e:  # noqa: BLE001
+        with open(_get_chunks_path(), "w", encoding="utf-8") as f:
+            json.dump(_chunks, f, indent=2)
+        with open(_get_meta_path(), "w", encoding="utf-8") as f:
+            json.dump({"next_id": _next_id}, f, indent=2)
+    except Exception as e:
         logger.error(f"Persist failed: {e}")

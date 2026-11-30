@@ -28,6 +28,7 @@ service-account*.json
 # ── ML artifacts ──────────────────────────────────────
 *.faiss
 *.pkl
+*.joblib
 *.pickle
 *.meta
 chroma_db/
@@ -72,3 +73,20 @@ htmlcov/
 .opencode/
 opencode.jsonc
 app/static/
+
+# ==========================================
+# UNIVERSAL SECURITY & SECRET PROTECTION
+# ==========================================
+.env*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*secret*
+*credential*
+service-account*.json
+service_account*.json
+.antigravity/secrets*
+.antigravity/logs*
+.antigravity/*.json
