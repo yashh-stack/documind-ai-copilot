@@ -1,6 +1,6 @@
 # DocuMind AI Copilot
 
-[![CI](https://github.com/Yashsh101/documind-ai-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/Yashsh101/documind-ai-copilot/actions/workflows/ci.yml)
+[![CI](https://github.com/yashh-stack/documind-ai-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/yashh-stack/documind-ai-copilot/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 A FastAPI document Q&A service that extracts text from PDFs, creates local sentence-transformers embeddings, persists a FAISS index, and uses an OpenRouter chat model to generate answers with source metadata. It supports JSON responses and Server-Sent Events (SSE).
@@ -44,7 +44,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the verified component ma
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/Yashsh101/documind-ai-copilot.git
+git clone https://github.com/yashh-stack/documind-ai-copilot.git
 cd documind-ai-copilot
 python3 -m venv .venv
 . .venv/bin/activate          # Windows: .venv\\Scripts\\Activate.ps1
