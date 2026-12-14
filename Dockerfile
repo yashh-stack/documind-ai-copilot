@@ -32,7 +32,7 @@ ENV PATH=/root/.local/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PORT=8000
 
-EXPOSE 8000
+EXPOSE 8080
 
 # Single worker on free tier (512MB RAM); sentence-transformers loads model once per worker
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
